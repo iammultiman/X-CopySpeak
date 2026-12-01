@@ -218,11 +218,45 @@ pub fn position_hud_window(app: &AppHandle, hud_window: &WebviewWindow, config: 
         log::info!("[HUD] positioning to ({}, {})", position.x, position.y);
         if let Err(e) = hud_window.set_position(position) {
             log::error!("Failed to set HUD position: {}", e);
-        } else if let Ok(actual) = hud_window.outer_position() {
-            log::info!("[HUD] actual outer position: ({}, {})", actual.x, actual.y);
+        } else {
+            if let Ok(actual) = hud_window.outer_position() {
+                log::info!("[HUD] actual outer position: ({}, {})", actual.x, actual.y);
+            }
+            #[cfg(target_os = "windows")]
+            restore_hud_visibility(hud_window);
         }
     } else {
         log::warn!("Failed to compute HUD position, using default");
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn restore_hud_visibility(window: &WebviewWindow) {
+    use windows::Win32::Foundation::HWND;
+    use windows::Win32::UI::WindowsAndMessaging::{ShowWindowAsync, SW_SHOWNOACTIVATE};
+
+    let (visible, minimized) = match (window.is_visible(), window.is_minimized()) {
+        (Ok(visible), Ok(minimized)) => (visible, minimized),
+        (visibility, minimization) => {
+            log::warn!("[HUD] Could not query window state: {visibility:?}, {minimization:?}");
+            return;
+        }
+    };
+    if visible && !minimized {
+        return;
+    }
+
+    let handle = match window.hwnd() {
+        Ok(handle) => handle,
+        Err(error) => {
+            log::warn!("[HUD] Could not get window handle for recovery: {error}");
+            return;
+        }
+    };
+    if unsafe { ShowWindowAsync(HWND(handle.0 as _), SW_SHOWNOACTIVATE) }.as_bool() {
+        log::info!("[HUD] Requested window restore (visible: {visible}, minimized: {minimized})");
+    } else {
+        log::warn!("[HUD] Windows rejected the non-activating restore request");
     }
 }
 

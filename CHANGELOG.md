@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.18] - 2026-12-01
+
+### Fixed
+
+- Request a non-activating restore when the Windows HUD is hidden or minimized
+  as a new reading positions it on screen. Keep the usual off-screen parking
+  behavior for an already-visible HUD and log recovery requests. This targets
+  disappearing HUD windows; recovery still needs confirmation on Windows.
+
 ## [0.2.17] - 2026-11-25
 
 ### Added
