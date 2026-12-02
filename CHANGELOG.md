@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-02
+
+### Fixed
+
+- Raise the Windows HUD above ordinary windows when it is positioned for a
+  reading, even if it is already visible, without requesting keyboard focus.
+
 ## [0.2.18] - 2026-12-01
 
 ### Fixed

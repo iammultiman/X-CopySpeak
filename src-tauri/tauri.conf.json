@@ -1,6 +1,6 @@
 {
   "productName": "X-CopySpeak",
-  "version": "0.2.18",
+  "version": "0.2.19",
   "identifier": "com.copyspeak.tts",
   "build": {
     "frontendDist": "../dist",
